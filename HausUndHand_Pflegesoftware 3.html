@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haus und Hand — Pflegedienst-Software</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #1D9E75; --teal-d: #0F6E56; --teal-l: #E1F5EE; --teal-lt: #085041;
+  --blue: #378ADD; --blue-l: #E6F1FB; --blue-lt: #0C447C;
+  --amber: #BA7517; --amber-l: #FAEEDA; --amber-lt: #633806;
+  --coral: #D85A30; --coral-l: #FAECE7; --coral-lt: #4A1B0C;
+  --green: #639922; --green-l: #EAF3DE; --green-lt: #27500A;
+  --gray: #888780; --gray-l: #F1EFE8; --gray-lt: #444441;
+  --purple: #7F77DD; --purple-l: #EEEDFE; --purple-lt: #3C3489;
+  --bg: #F7F6F3; --surface: #FFFFFF; --surface2: #F1EFE8;
+  --text: #1A1A18; --text2: #5F5E5A; --text3: #888780;
+  --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
+  --radius: 10px; --radius-lg: 14px;
+  --sidebar: 220px;
+  --font: 'DM Sans', system-ui, sans-serif;
+  --mono: 'DM Mono', monospace;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:16px;border-bottom:1px solid var(--border)}
+.logo-icon{width:36px;height:36px;background:var(--teal);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.logo-icon svg{width:20px;height:20px;fill:#fff}
+.logo h1{font-size:15px;font-weight:600;color:var(--text)}
+.logo p{font-size:11px;color:var(--text3);margin-top:1px}
+.nav{flex:1;overflow-y:auto;padding:6px 0}
+.nav-sec{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);padding:12px 14px 3px}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 14px;cursor:pointer;font-size:13px;color:var(--text2);border-left:2px solid transparent;transition:all .15s;user-select:none}
+.ni:hover{background:var(--surface2);color:var(--text)}
+.ni.on{background:var(--teal-l);color:var(--teal-d);border-left-color:var(--teal);font-weight:500}
+.ni svg{width:15px;height:15px;flex-shrink:0}
+.user-pill{padding:12px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:10px;flex-shrink:0}
+.topbar h2{font-size:16px;font-weight:600;flex:1}
+.topbar-date{font-size:12px;color:var(--text3)}
+.content{flex:1;overflow-y:auto;padding:20px}
+.view{display:none}.view.on{display:block}
+
+/* COMPONENTS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:var(--radius);border:1px solid var(--border2);background:var(--surface);cursor:pointer;font-size:13px;color:var(--text);font-family:var(--font);font-weight:500;transition:all .15s;box-shadow:var(--shadow)}
+.btn:hover{background:var(--surface2);border-color:var(--border2)}
+.btn:active{transform:scale(.98)}
+.btn.pr{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn.pr:hover{background:var(--teal-d)}
+.btn.sm{padding:4px 10px;font-size:11px;box-shadow:none}
+.btn.danger{background:var(--coral-l);color:var(--coral-lt);border-color:var(--coral)}
+.btn svg{width:14px;height:14px}
+.badge{font-size:11px;padding:3px 8px;border-radius:20px;font-weight:500;white-space:nowrap;display:inline-block}
+.bg{background:var(--green-l);color:var(--green-lt)}
+.ba{background:var(--amber-l);color:var(--amber-lt)}
+.bc{background:var(--coral-l);color:var(--coral-lt)}
+.bt{background:var(--teal-l);color:var(--teal-lt)}
+.bb{background:var(--blue-l);color:var(--blue-lt)}
+.bgr{background:var(--gray-l);color:var(--gray-lt)}
+.bp{background:var(--purple-l);color:var(--purple-lt)}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.at{background:var(--teal-l);color:var(--teal-lt)}
+.ab{background:var(--blue-l);color:var(--blue-lt)}
+.aa{background:var(--amber-l);color:var(--amber-lt)}
+.ac{background:var(--coral-l);color:var(--coral-lt)}
+.ap{background:var(--purple-l);color:var(--purple-lt)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow)}
+.card-title{font-size:13px;font-weight:600;margin-bottom:12px;color:var(--text)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.mc-label{font-size:11px;color:var(--text3);margin-bottom:4px;font-weight:500}
+.mc-val{font-size:24px;font-weight:600;color:var(--text);line-height:1}
+.mc-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.mc-sub.up{color:var(--green)}.mc-sub.warn{color:var(--amber)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+.row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:none}
+.ri{flex:1;min-width:0}
+.rn{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd{font-size:11px;color:var(--text3);margin-top:1px}
+input,select,textarea{padding:8px 11px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);transition:border .15s;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+textarea{resize:vertical;width:100%;line-height:1.5}
+.filter-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:9px 11px;font-weight:600;font-size:12px;color:var(--text3);border-bottom:1px solid var(--border);background:var(--surface2)}
+td{padding:10px 11px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg)}
+.check{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--border2);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.check.done{background:var(--teal);border-color:var(--teal)}
+.check.done::after{content:'';width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;display:block;transform:rotate(-45deg) translateY(-1px)}
+.stat-bar{height:5px;border-radius:3px;background:var(--border);overflow:hidden;margin-top:4px}
+.stat-fill{height:100%;border-radius:3px;transition:width .4s}
+
+/* DIENSTPLAN */
+.dp-grid{display:grid;grid-template-columns:120px repeat(7,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.dp-h{background:var(--surface2);padding:8px 4px;font-size:11px;font-weight:600;text-align:center;color:var(--text2)}
+.dp-c{background:var(--surface);padding:6px 4px}
+.dp-s{border-radius:5px;padding:3px 5px;font-size:10px;font-weight:600;text-align:center;margin:1px 0;cursor:pointer}
+.sf{background:var(--teal-l);color:var(--teal-lt)}.ss{background:var(--blue-l);color:var(--blue-lt)}.sn{background:var(--amber-l);color:var(--amber-lt)}.su{background:var(--gray-l);color:var(--gray-lt)}
+
+/* KI CHAT */
+.chat-area{display:flex;flex-direction:column;gap:10px;padding:4px 0;overflow-y:auto;max-height:380px}
+.msg{display:flex;gap:8px;align-items:flex-end}
+.msg.user{flex-direction:row-reverse}
+.bubble{padding:9px 13px;border-radius:14px;font-size:13px;max-width:78%;line-height:1.5;white-space:pre-wrap}
+.msg.ai .bubble{background:var(--surface2);color:var(--text);border-bottom-left-radius:4px}
+.msg.user .bubble{background:var(--teal);color:#fff;border-bottom-right-radius:4px}
+.msg-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
+.dots{display:inline-flex;gap:3px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:bop 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes bop{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+
+/* MODAL */
+.modal-wrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center}
+.modal-wrap.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border);padding:24px;width:380px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:16px}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.form-group label{font-size:12px;font-weight:600;color:var(--text2)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* PFLEGEPLAN accordion */
+.acc-section{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;overflow:hidden}
+.acc-head{padding:11px 13px;background:var(--surface2);display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;font-size:13px;font-weight:600}
+.acc-head:hover{background:var(--bg)}
+.acc-body{padding:12px 13px;display:none;border-top:1px solid var(--border)}
+.acc-body.open{display:block}
+.acc-chevron{transition:transform .2s;font-size:11px;color:var(--text3)}
+.acc-head.open .acc-chevron{transform:rotate(180deg)}
+
+/* MAP */
+.map-preview{background:var(--surface2);border-radius:var(--radius);min-height:160px;position:relative;overflow:hidden;border:1px solid var(--border)}
+.map-road{position:absolute;background:var(--border2);border-radius:2px}
+.map-pin{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;transform:translate(-50%,-50%);border:2px solid var(--surface);box-shadow:var(--shadow)}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:#fff;padding:10px 18px;border-radius:var(--radius);font-size:13px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px}
+
+/* ANIMATIONS */
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.view.on{animation:fadeIn .2s ease}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8.686 2 6 4.686 6 8c0 2.21 1.12 4.15 2.83 5.33L12 22l3.17-8.67C16.88 12.15 18 10.21 18 8c0-3.314-2.686-6-6-6zm0 8.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 5.5 12 5.5 14.5 6.62 14.5 8 13.38 10.5 12 10.5z"/></svg></div>
+    <h1>Haus und Hand</h1>
+    <p>Pflegedienst-Software</p>
+  </div>
+  <nav class="nav">
+    <div class="nav-sec">Übersicht</div>
+    <div class="ni on" onclick="nav('dashboard',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Dashboard</div>
+    <div class="nav-sec">Betrieb</div>
+    <div class="ni" onclick="nav('patienten',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Patienten</div>
+    <div class="ni" onclick="nav('pflegeplaene',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>Pflegepläne</div>
+    <div class="ni" onclick="nav('medikamente',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 10h-2v5h2v-5zm4 0h-2v5h2v-5zm8.5 7H4v2h15v-2zm-4.5-7h-2v5h2v-5zM11.5 1L2 6v2h19V6l-9.5-5z"/></svg>Medikamente</div>
+    <div class="ni" onclick="nav('touren',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4z"/></svg>Touren &amp; GPS</div>
+    <div class="ni" onclick="nav('dienstplan',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>Dienstplan</div>
+    <div class="nav-sec">Personal</div>
+    <div class="ni" onclick="nav('mitarbeiter',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Mitarbeiter</div>
+    <div class="nav-sec">Finanzen</div>
+    <div class="ni" onclick="nav('abrechnung',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>Abrechnung</div>
+    <div class="nav-sec">KI</div>
+    <div class="ni" onclick="nav('ki',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>KI-Assistent</div>
+    <div class="nav-sec">System</div>
+    <div class="ni" onclick="nav('einstellungen',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>Einstellungen</div>
+  </nav>
+  <div class="user-pill">
+    <div class="av at" style="width:30px;height:30px;font-size:11px" id="user-av">RB</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="user-name">Robin Brahm</div>
+      <div style="font-size:10px;color:var(--text3)" id="user-role">Leitung</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <h2 id="page-title">Dashboard</h2>
+    <div class="topbar-date" id="today-date"></div>
+    <button class="btn" onclick="exportData()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Export</button>
+    <button class="btn pr" onclick="openModal('new')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Neu</button>
+  </div>
+  <div class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div id="v-dashboard" class="view on">
+      <div class="metrics" id="dash-metrics"></div>
+      <div class="g3">
+        <div class="card">
+          <div class="card-title">Heutige Besuche</div>
+          <div id="dash-besuche"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-title">Offene Aufgaben</div>
+            <div id="dash-tasks"></div>
+            <button class="btn sm" style="margin-top:8px" onclick="addTask()">+ Aufgabe</button>
+          </div>
+          <div class="card">
+            <div class="card-title">Pflegegrade</div>
+            <div id="dash-grades"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PATIENTEN ===== -->
+    <div id="v-patienten" class="view">
+      <div class="filter-row">
+        <input type="text" placeholder="Patient suchen..." id="pat-search" oninput="renderPatienten()" style="width:200px">
+        <select id="pat-pg" onchange="renderPatienten()">
+          <option value="">Alle PG</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+        </select>
+        <select id="pat-status" onchange="renderPatienten()">
+          <option value="">Alle Status</option><option>Aktiv</option><option>Inaktiv</option>
+        </select>
+        <button class="btn pr" style="margin-left:auto" onclick="openModal('patient')">+ Patient anlegen</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Patient</th><th>Adresse</th><th>PG</th><th>Kasse</th><th>Tel.</th><th>Nächster Termin</th><th>Status</th><th></th></tr></thead>
+          <tbody id="pat-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== PFLEGEPLÄNE ===== -->
+    <div id="v-pflegeplaene" class="view">
+      <div class="filter-row">
+        <select id="pp-patient" onchange="renderPflegeplan()" style="width:240px"></select>
+        <button class="btn pr" style="margin-left:auto" onclick="window.print()">Pflegeplan drucken</button>
+      </div>
+      <div class="g2">
+        <div id="pp-left"></div>
+        <div id="pp-right"></div>
+      </div>
+    </div>
+
+    <!-- ===== MEDIKAMENTE ===== -->
+    <div id="v-medikamente" class="view">
+      <div class="filter-row">
+        <select id="med-patient" onchange="renderMedikamente()" style="width:240px"></select>
+        <button class="btn pr" style="margin-left:auto" onclick="openModal('medikament')">+ Medikament hinzufügen</button>
+      </div>
+      <div id="med-content"></div>
+    </div>
+
+    <!-- ===== TOUREN ===== -->
+    <div id="v-touren" class="view">
+      <div class="metrics" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="mc"><div class="mc-label">Touren heute</div><div class="mc-val" id="tour-count">0</div></div>
+        <div class="mc"><div class="mc-label">Einsätze gesamt</div><div class="mc-val" id="tour-einsaetze">0</div></div>
+        <div class="mc"><div class="mc-label">KM gesamt (Monat)</div><div class="mc-val" id="tour-km">0 km</div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">Tourenplan</div>
+          <div id="tour-list"></div>
+          <button class="btn sm pr" style="margin-top:10px" onclick="openModal('tour')">+ Tour anlegen</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Routenoptimierung — Borken</div>
+          <div class="map-preview" style="height:170px">
+            <div class="map-road" style="left:15%;top:52%;width:70%;height:3px"></div>
+            <div class="map-road" style="left:50%;top:15%;width:3px;height:70%"></div>
+            <div class="map-road" style="left:28%;top:30%;width:3px;height:45%"></div>
+            <div class="map-road" style="left:65%;top:30%;width:3px;height:40%"></div>
+            <div class="map-pin" style="left:22%;top:38%;background:var(--teal);color:#fff;width:22px;height:22px">1</div>
+            <div class="map-pin" style="left:48%;top:22%;background:var(--teal);color:#fff;width:22px;height:22px">2</div>
+            <div class="map-pin" style="left:68%;top:48%;background:var(--blue);color:#fff;width:22px;height:22px">3</div>
+            <div class="map-pin" style="left:38%;top:68%;background:var(--blue);color:#fff;width:22px;height:22px">4</div>
+            <div class="map-pin" style="left:62%;top:72%;background:var(--amber);color:#fff;width:22px;height:22px">5</div>
+            <div class="map-pin" style="left:28%;top:52%;background:var(--teal-d);color:#fff;width:24px;height:24px;font-size:9px">HQ</div>
+            <div style="position:absolute;bottom:8px;right:8px;font-size:10px;color:var(--text3);background:var(--surface);padding:3px 7px;border-radius:5px;border:1px solid var(--border)">Borken, NRW</div>
+          </div>
+          <div style="margin-top:10px">
+            <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12px;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Optimierte Distanz</span><span style="font-weight:500">48,3 km</span></div>
+            <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12px;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Geschätzte Zeit</span><span style="font-weight:500">4 Std 20 Min</span></div>
+            <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12px;border-bottom:1px solid var(--border)"><span style="color:var(--text3)">Kraftstoff (ca.)</span><span style="font-weight:500">4,2 L</span></div>
+            <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12px"><span style="color:var(--text3)">CO₂-Einsparung vs. unoptimiert</span><span style="font-weight:500;color:var(--green)">18%</span></div>
+          </div>
+          <button class="btn" style="width:100%;margin-top:10px;justify-content:center">Route neu berechnen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DIENSTPLAN ===== -->
+    <div id="v-dienstplan" class="view">
+      <div class="filter-row">
+        <select id="dp-week"><option>KW 11 · 16.–22. März 2026</option><option>KW 12 · 23.–29. März 2026</option></select>
+        <button class="btn">◀ Vorherige</button>
+        <button class="btn">Nächste ▶</button>
+        <button class="btn pr" style="margin-left:auto" onclick="exportDisplan()">Plan exportieren</button>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <div class="dp-grid" id="dp-grid"></div>
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+          <span class="dp-s sf">Frühschicht 06–14</span>
+          <span class="dp-s ss">Spätschicht 14–22</span>
+          <span class="dp-s sn">Nachtschicht 22–06</span>
+          <span class="dp-s su">Frei / Urlaub</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MITARBEITER ===== -->
+    <div id="v-mitarbeiter" class="view">
+      <div class="filter-row">
+        <input type="text" placeholder="Mitarbeiter suchen..." id="ma-search" oninput="renderMitarbeiter()" style="width:200px">
+        <select id="ma-qual" onchange="renderMitarbeiter()">
+          <option value="">Alle</option><option>Pflegefachkraft</option><option>Pflegehelfer</option>
+        </select>
+        <button class="btn pr" style="margin-left:auto" onclick="openModal('mitarbeiter')">+ Mitarbeiter anlegen</button>
+      </div>
+      <div id="ma-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px"></div>
+    </div>
+
+    <!-- ===== ABRECHNUNG ===== -->
+    <div id="v-abrechnung" class="view">
+      <div class="metrics">
+        <div class="mc"><div class="mc-label">Offen</div><div class="mc-val" id="ab-offen" style="color:var(--coral)">0 €</div></div>
+        <div class="mc"><div class="mc-label">Eingegangen</div><div class="mc-val" id="ab-bezahlt" style="color:var(--green)">0 €</div></div>
+        <div class="mc"><div class="mc-label">Gesamt</div><div class="mc-val" id="ab-gesamt">0 €</div></div>
+        <div class="mc"><div class="mc-label">Ausstehende Rechnungen</div><div class="mc-val" id="ab-count">0</div></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div class="card-title" style="margin:0">Rechnungen</div>
+          <div style="display:flex;gap:8px">
+            <select id="ab-filter" onchange="renderAbrechnung()"><option value="">Alle Kassen</option><option>AOK</option><option>TK</option><option>DAK</option><option>BKK</option></select>
+            <button class="btn pr sm" onclick="openModal('rechnung')">+ Rechnung</button>
+            <button class="btn sm" onclick="exportAbrechnung()">CSV Export</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Nr.</th><th>Patient</th><th>Kasse</th><th>Leistungen</th><th style="text-align:right">Betrag</th><th>Status</th><th></th></tr></thead>
+          <tbody id="ab-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== KI ASSISTENT ===== -->
+    <div id="v-ki" class="view">
+      <div class="g2">
+        <div class="card" style="display:flex;flex-direction:column">
+          <div class="card-title">KI-Pflegedokumentation</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Beschreibe deinen Einsatz — die KI erstellt eine professionelle Dokumentation. Oder stelle Fragen zu Patienten, Pflegestandards und Abrechnung.</div>
+          <div class="chat-area" id="chat-area"></div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <input type="text" id="ki-input" placeholder="Nachricht..." style="flex:1" onkeydown="if(event.key==='Enter')sendKI()">
+            <button class="btn pr" onclick="sendKI()"><svg viewBox="0 0 24 24" fill="currentColor" style="width:15px;height:15px"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px" id="ki-chips"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="card">
+            <div class="card-title">Schnell-Dokumentation</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <select id="ki-pat"><option>Patient wählen...</option></select>
+              <select id="ki-art"><option>Grundpflege</option><option>Behandlungspflege</option><option>Hauswirtschaft</option><option>Beratungseinsatz</option></select>
+              <input type="time" id="ki-time" value="10:00">
+              <textarea id="ki-notiz" rows="3" placeholder="Beobachtungen, Besonderheiten..."></textarea>
+              <button class="btn pr" onclick="schnellDoku()">KI-Dokumentation erstellen</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Letzte Dokumentationen</div>
+            <div id="ki-history"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== EINSTELLUNGEN ===== -->
+    <div id="v-einstellungen" class="view">
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">Unternehmensdaten</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="form-group"><label>Unternehmensname</label><input type="text" id="s-name" value="Haus und Hand Pflegedienst"></div>
+            <div class="form-group"><label>Adresse</label><input type="text" id="s-adresse" value="Musterstraße 1, 46325 Borken"></div>
+            <div class="form-group"><label>Telefon</label><input type="text" id="s-tel" value="02861 123456"></div>
+            <div class="form-group"><label>E-Mail</label><input type="email" id="s-email" value="info@haus-und-hand.de"></div>
+            <div class="form-group"><label>Kassenärztliche Vereinigung</label><input type="text" id="s-kv" value="KV Westfalen-Lippe"></div>
+            <div class="form-group"><label>Institutionskennzeichen (IK)</label><input type="text" id="s-ik" value="260123456"></div>
+            <button class="btn pr" onclick="saveSettings()">Einstellungen speichern</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-title">Benutzerprofil</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div class="form-group"><label>Name</label><input type="text" id="s-uname" value="Robin Brahm"></div>
+              <div class="form-group"><label>Rolle</label><select id="s-urole"><option>Leitung</option><option>Pflegefachkraft</option><option>Verwaltung</option></select></div>
+              <button class="btn" onclick="saveUser()">Profil aktualisieren</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Daten</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn" onclick="exportData()">Alle Daten exportieren (JSON)</button>
+              <button class="btn" onclick="document.getElementById('import-file').click()">Daten importieren</button>
+              <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(this)">
+              <button class="btn danger" onclick="if(confirm('Alle Daten zurücksetzen?')){resetData()}">Daten zurücksetzen</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Über die Software</div>
+            <div style="font-size:12px;color:var(--text3);line-height:1.7">
+              <b style="color:var(--text);font-size:13px">Haus und Hand v2.0</b><br>
+              Professionelle Pflegedienst-Software<br>
+              Alle Daten werden lokal im Browser gespeichert.<br>
+              Keine Internetverbindung erforderlich.<br><br>
+              <span style="color:var(--green)">✓ DSGVO-konform (lokale Datenhaltung)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+<div class="modal-wrap" id="modal-new">
+  <div class="modal">
+    <h3>Neuen Eintrag erstellen</h3>
+    <div class="form-group"><label>Typ</label>
+      <select id="new-type" onchange="document.getElementById('modal-new').querySelector('.modal-wrap-inner')">
+        <option value="patient">Patient</option><option value="mitarbeiter">Mitarbeiter</option><option value="tour">Tour</option><option value="rechnung">Rechnung</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
+      <button class="btn" onclick="closeModal('new')">Abbrechen</button>
+      <button class="btn pr" onclick="openFromNew()">Weiter</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="modal-patient">
+  <div class="modal">
+    <h3>Patient anlegen</h3>
+    <div class="form-row">
+      <div class="form-group"><label>Vorname</label><input type="text" id="p-vname" placeholder="Vorname"></div>
+      <div class="form-group"><label>Nachname</label><input type="text" id="p-nname" placeholder="Nachname"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Geburtsdatum</label><input type="date" id="p-geb"></div>
+      <div class="form-group"><label>Pflegegrad</label><select id="p-pg"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+    </div>
+    <div class="form-group"><label>Adresse</label><input type="text" id="p-adr" placeholder="Straße, Hausnummer, PLZ, Ort"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Telefon</label><input type="text" id="p-tel" placeholder="02861 ..."></div>
+      <div class="form-group"><label>Krankenkasse</label><select id="p-kasse"><option>AOK</option><option>TK</option><option>DAK</option><option>BKK</option><option>Barmer</option><option>Andere</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Nächster Termin</label><input type="datetime-local" id="p-termin"></div>
+      <div class="form-group"><label>Status</label><select id="p-status"><option>Aktiv</option><option>Inaktiv</option></select></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
+      <button class="btn" onclick="closeModal('patient')">Abbrechen</button>
+      <button class="btn pr" onclick="savePatient()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="modal-mitarbeiter">
+  <div class="modal">
+    <h3>Mitarbeiter anlegen</h3>
+    <div class="form-row">
+      <div class="form-group"><label>Vorname</label><input type="text" id="ma-vname"></div>
+      <div class="form-group"><label>Nachname</label><input type="text" id="ma-nname"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Qualifikation</label><select id="ma-qual-sel"><option>Pflegefachkraft</option><option>Pflegehelfer</option><option>Pflegehelferin</option><option>Verwaltung</option></select></div>
+      <div class="form-group"><label>Ausbildung</label><select id="ma-aus"><option>Examiniert (3-jährig)</option><option>1-jährig</option><option>Quereinsteiger</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Telefon</label><input type="text" id="ma-tel"></div>
+      <div class="form-group"><label>Erfahrung (Jahre)</label><input type="number" id="ma-exp" min="0" value="1"></div>
+    </div>
+    <div class="form-group"><label>Status</label><select id="ma-status"><option>Verfügbar</option><option>Im Einsatz</option><option>Urlaub</option><option>Krank</option></select></div>
+    <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
+      <button class="btn" onclick="closeModal('mitarbeiter')">Abbrechen</button>
+      <button class="btn pr" onclick="saveMitarbeiter()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="modal-tour">
+  <div class="modal">
+    <h3>Tour anlegen</h3>
+    <div class="form-row">
+      <div class="form-group"><label>Mitarbeiter</label><select id="t-ma"></select></div>
+      <div class="form-group"><label>Datum</label><input type="date" id="t-datum"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Startzeit</label><input type="time" id="t-start" value="07:00"></div>
+      <div class="form-group"><label>Endzeit</label><input type="time" id="t-end" value="13:00"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Gebiet</label><input type="text" id="t-gebiet" placeholder="z.B. Nordstadt"></div>
+      <div class="form-group"><label>Einsätze</label><input type="number" id="t-einsaetze" min="1" value="5"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
+      <button class="btn" onclick="closeModal('tour')">Abbrechen</button>
+      <button class="btn pr" onclick="saveTour()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="modal-rechnung">
+  <div class="modal">
+    <h3>Rechnung erstellen</h3>
+    <div class="form-row">
+      <div class="form-group"><label>Patient</label><select id="r-pat"></select></div>
+      <div class="form-group"><label>Kasse</label><select id="r-kasse"><option>AOK</option><option>TK</option><option>DAK</option><option>BKK</option></select></div>
+    </div>
+    <div class="form-group"><label>Leistungen</label><input type="text" id="r-leist" placeholder="z.B. Grundpflege, Behandlungspflege"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Betrag (€)</label><input type="number" id="r-betrag" placeholder="0.00" step="0.01"></div>
+      <div class="form-group"><label>Status</label><select id="r-status"><option>Offen</option><option>In Prüfung</option><option>Bezahlt</option></select></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
+      <button class="btn" onclick="closeModal('rechnung')">Abbrechen</button>
+      <button class="btn pr" onclick="saveRechnung()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="modal-medikament">
+  <div class="modal">
+    <h3>Medikament hinzufügen</h3>
+    <div class="form-group"><label>Patient</label><select id="medi-pat"></select></div>
+    <div class="form-row">
+      <div class="form-group"><label>Medikament</label><input type="text" id="medi-name" placeholder="Name + Stärke"></div>
+      <div class="form-group"><label>Dosierung</label><input type="text" id="medi-dos" placeholder="z.B. 1 Tablette"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Zeitpunkt</label><select id="medi-zeit"><option>Morgens</option><option>Mittags</option><option>Abends</option><option>Nachts</option></select></div>
+      <div class="form-group"><label>Indikation</label><input type="text" id="medi-ind" placeholder="z.B. Bluthochdruck"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
+      <button class="btn" onclick="closeModal('medikament')">Abbrechen</button>
+      <button class="btn pr" onclick="saveMedikament()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+const DEFAULTS = {
+  patienten: [],
+  mitarbeiter: [],
+  touren: [],
+  rechnungen: [],
+  medikamente: [],
+  tasks: [],
+  kiHistory: [],
+  settings: {name:'Haus und Hand Pflegedienst',adresse:'Musterstraße 1, 46325 Borken',tel:'02861 123456',email:'info@haus-und-hand.de',kv:'KV Westfalen-Lippe',ik:'260123456'},
+  user: {name:'Robin Brahm',role:'Leitung'},
+  nextId: {patienten:1,mitarbeiter:1,touren:1,rechnungen:1,medikamente:1,tasks:1}
+};
+
+function loadData(){
+  try{const d=localStorage.getItem('huh_data');return d?JSON.parse(d):JSON.parse(JSON.stringify(DEFAULTS))}
+  catch(e){return JSON.parse(JSON.stringify(DEFAULTS))}
+}
+function saveData(){localStorage.setItem('huh_data',JSON.stringify(DB))}
+let DB = loadData();
+
+// ===== NAV =====
+const pageTitles={dashboard:'Dashboard',patienten:'Patienten',pflegeplaene:'Pflegepläne',medikamente:'Medikamente',touren:'Touren & GPS',dienstplan:'Dienstplan',mitarbeiter:'Mitarbeiter',abrechnung:'Abrechnung',ki:'KI-Assistent',einstellungen:'Einstellungen'};
+function nav(id, el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('v-'+id).classList.add('on');
+  el.classList.add('on');
+  document.getElementById('page-title').textContent = pageTitles[id];
+  renderPage(id);
+}
+function renderPage(id){
+  if(id==='dashboard') renderDashboard();
+  else if(id==='patienten') renderPatienten();
+  else if(id==='pflegeplaene') renderPflegePlanDropdown();
+  else if(id==='medikamente') renderMedDropdown();
+  else if(id==='touren') renderTouren();
+  else if(id==='dienstplan') renderDisplan();
+  else if(id==='mitarbeiter') renderMitarbeiter();
+  else if(id==='abrechnung') renderAbrechnung();
+  else if(id==='ki') renderKI();
+  else if(id==='einstellungen') loadSettings();
+}
+
+// ===== HELPERS =====
+function ini(p){return (p.vname[0]+p.nname[0]).toUpperCase()}
+function fullName(p){return p.vname+' '+p.nname}
+function avClass(idx){return ['at','ab','aa','ac','ap'][idx%5]}
+function age(geb){if(!geb)return'';const d=new Date(geb),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))a--;return a}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+function fmt(n){return new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(n)}
+function fmtDate(s){if(!s)return'';const d=new Date(s);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
+
+// ===== DASHBOARD =====
+function renderDashboard(){
+  const today = new Date().toDateString();
+  const todayPat = DB.patienten.filter(p=>p.status==='Aktiv' && p.termin && new Date(p.termin).toDateString()===today);
+  const doneTasks = DB.tasks.filter(t=>t.done).length;
+  const totalRev = DB.rechnungen.reduce((s,r)=>s+r.betrag,0);
+  const imDienst = DB.mitarbeiter.filter(m=>m.status==='Im Einsatz').length;
+  document.getElementById('dash-metrics').innerHTML=`
+    <div class="mc"><div class="mc-label">Patienten gesamt</div><div class="mc-val">${DB.patienten.filter(p=>p.status==='Aktiv').length}</div><div class="mc-sub up">Alle aktiv</div></div>
+    <div class="mc"><div class="mc-label">Besuche heute</div><div class="mc-val">${todayPat.length}</div><div class="mc-sub">${DB.touren.filter(t=>new Date(t.datum).toDateString()===today&&t.status==='Abgeschlossen').length} Touren abg.</div></div>
+    <div class="mc"><div class="mc-label">Im Dienst</div><div class="mc-val">${imDienst}</div><div class="mc-sub warn">${DB.mitarbeiter.filter(m=>m.status==='Urlaub').length} im Urlaub</div></div>
+    <div class="mc"><div class="mc-label">Umsatz gesamt</div><div class="mc-val">${Math.round(totalRev/1000*10)/10}k €</div><div class="mc-sub up">Alle Rechnungen</div></div>`;
+  const statuses = ['Abgeschlossen','Unterwegs','Geplant','Geplant','Geplant'];
+  const bclass = {'Abgeschlossen':'bg','Unterwegs':'ba','Geplant':'bb'};
+  document.getElementById('dash-besuche').innerHTML = DB.patienten.filter(p=>p.status==='Aktiv').slice(0,6).map((p,i)=>`
+    <div class="row"><div class="av ${avClass(i)}" style="width:32px;height:32px">${ini(p)}</div>
+    <div class="ri"><div class="rn">${fullName(p)}</div><div class="rd">${p.adr.split(',')[0]} · PG ${p.pg} · ${p.termin?new Date(p.termin).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):''}</div></div>
+    <span class="badge ${bclass[statuses[i]]||'bb'}">${statuses[i]||'Geplant'}</span></div>`).join('');
+  document.getElementById('dash-tasks').innerHTML = DB.tasks.map(t=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <div class="check ${t.done?'done':''}" onclick="toggleTask(${t.id})"></div>
+      <div style="font-size:13px;flex:1;${t.done?'text-decoration:line-through;color:var(--text3)':''}">${t.text}</div>
+    </div>`).join('');
+  const grades = {1:0,2:0,3:0,4:0,5:0};
+  DB.patienten.filter(p=>p.status==='Aktiv').forEach(p=>grades[p.pg]=(grades[p.pg]||0)+1);
+  const total = Object.values(grades).reduce((a,b)=>a+b,0)||1;
+  const grColors = {'1':'var(--green)','2':'var(--teal)','3':'var(--blue)','4':'var(--amber)','5':'var(--coral)'};
+  document.getElementById('dash-grades').innerHTML = [['1–2',grades[1]+grades[2]],['3',grades[3]],['4–5',grades[4]+grades[5]]].map(([l,n])=>`
+    <div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text3)">Grad ${l}</span><span>${n}</span></div>
+    <div class="stat-bar"><div class="stat-fill" style="width:${Math.round(n/total*100)}%;background:${grColors[l[0]]}"></div></div></div>`).join('');
+}
+
+function toggleTask(id){
+  const t = DB.tasks.find(t=>t.id===id);
+  if(t){t.done=!t.done;saveData();renderDashboard()}
+}
+function addTask(){
+  const txt = prompt('Neue Aufgabe:');
+  if(txt){DB.tasks.push({id:DB.nextId.tasks++,text:txt,done:false});saveData();renderDashboard()}
+}
+
+// ===== PATIENTEN =====
+function renderPatienten(){
+  const search = (document.getElementById('pat-search').value||'').toLowerCase();
+  const pg = document.getElementById('pat-pg').value;
+  const status = document.getElementById('pat-status').value;
+  const filtered = DB.patienten.filter(p=>{
+    if(search && !fullName(p).toLowerCase().includes(search) && !p.adr.toLowerCase().includes(search)) return false;
+    if(pg && p.pg !== pg) return false;
+    if(status && p.status !== status) return false;
+    return true;
+  });
+  const bstatus = {Aktiv:'bg',Inaktiv:'bgr'};
+  document.getElementById('pat-tbody').innerHTML = filtered.map((p,i)=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="av ${avClass(i)}" style="width:28px;height:28px;font-size:10px">${ini(p)}</div><div><div style="font-weight:500">${fullName(p)}</div><div style="font-size:11px;color:var(--text3)">${age(p.geb)} J.</div></div></div></td>
+      <td style="color:var(--text3)">${p.adr}</td>
+      <td><span class="badge bb">PG ${p.pg}</span></td>
+      <td style="color:var(--text3)">${p.kasse}</td>
+      <td style="color:var(--text3)">${p.tel}</td>
+      <td>${p.termin?fmtDate(p.termin):'-'}</td>
+      <td><span class="badge ${bstatus[p.status]||'bgr'}">${p.status}</span></td>
+      <td><button class="btn sm" onclick="delPatient(${p.id})" style="color:var(--coral)">Löschen</button></td>
+    </tr>`).join('');
+}
+
+function delPatient(id){if(confirm('Patient löschen?')){DB.patienten=DB.patienten.filter(p=>p.id!==id);saveData();renderPatienten();toast('Patient gelöscht')}}
+
+// ===== PFLEGEPLÄNE =====
+function renderPflegePlanDropdown(){
+  const sel = document.getElementById('pp-patient');
+  sel.innerHTML = DB.patienten.filter(p=>p.status==='Aktiv').map(p=>`<option value="${p.id}">${fullName(p)} — PG ${p.pg}</option>`).join('');
+  renderPflegeplan();
+}
+function renderPflegeplan(){
+  const pid = parseInt(document.getElementById('pp-patient').value);
+  const p = DB.patienten.find(x=>x.id===pid)||DB.patienten[0];
+  if(!p) return;
+  const sections = [
+    {title:'Körperpflege & Hygiene',badge:'bg',items:[['Ganzkörperwäsche (morgens)','Täglich','Maria Weber'],['Intimpflege','Täglich','Sandra Klein'],['Haare waschen','2× wöchentlich','Maria Weber'],['Fingernägel pflegen','Wöchentlich','Thomas Braun']]},
+    {title:'Mobilität & Lagerung',badge:'ba',items:[['Lagerungswechsel','Alle 2 Std.','Alle'],['Gehübungen','Täglich','Maria Weber'],['Transfer Bett–Stuhl','Täglich','Alle']]},
+    {title:'Ernährung & Flüssigkeit',badge:'bt',items:[['Mahlzeiten zubereiten','3× täglich','Sandra Klein'],['Trinkmenge dokumentieren','Täglich','Alle']]},
+    {title:'Wundversorgung',badge:'bc',items:[['Dekubitus Verbandwechsel','Täglich','Examinierte Fachkraft']]},
+  ];
+  document.getElementById('pp-left').innerHTML = sections.map((s,si)=>`
+    <div class="acc-section">
+      <div class="acc-head ${si===0?'open':''}" onclick="toggleAcc(this)">
+        <span>${s.title}</span>
+        <div style="display:flex;align-items:center;gap:8px"><span class="badge ${s.badge}">${s.items.length} Maßnahmen</span><span class="acc-chevron">▼</span></div>
+      </div>
+      <div class="acc-body ${si===0?'open':''}">
+        ${s.items.map(([m,h,pe])=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px"><div><div style="font-weight:500">${m}</div><div style="color:var(--text3)">${h}</div></div><div style="color:var(--text3)">${pe}</div></div>`).join('')}
+        <button class="btn sm" style="margin-top:8px">+ Maßnahme hinzufügen</button>
+      </div>
+    </div>`).join('');
+  document.getElementById('pp-right').innerHTML = `
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-title">Vitalzeichen — ${fullName(p)}</div>
+      ${[['Blutdruck','128/82 mmHg'],['Puls','74/min'],['Temperatur','36,8 °C'],['Gewicht','61 kg'],['Blutzucker','5,4 mmol/L'],['O₂-Sättigung','97%']].map(([l,v])=>`<div class="row"><span style="font-size:12px;color:var(--text3);flex:1">${l}</span><span style="font-size:13px;font-weight:500">${v}</span><span style="font-size:11px;color:var(--text3);margin-left:8px">Heute</span></div>`).join('')}
+      <button class="btn sm pr" style="margin-top:10px" onclick="toast('Vitalzeichen gespeichert ✓')">Neue Messung</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Pflegenotizen</div>
+      <textarea rows="6" id="pp-notiz" style="width:100%;font-size:12px">16.03.: Patient kooperativ. Lagerungswechsel durchgeführt. Dekubitus leicht gebessert, kein Sekret.&#10;14.03.: Appetit gut. Flüssigkeit 1,4L. Vitalzeichen stabil.</textarea>
+      <button class="btn pr sm" style="margin-top:8px" onclick="toast('Notiz gespeichert ✓')">Notiz speichern</button>
+    </div>`;
+}
+function toggleAcc(hdr){const b=hdr.nextElementSibling;hdr.classList.toggle('open');b.classList.toggle('open')}
+
+// ===== MEDIKAMENTE =====
+function renderMedDropdown(){
+  const sel = document.getElementById('med-patient');
+  sel.innerHTML = DB.patienten.filter(p=>p.status==='Aktiv').map(p=>`<option value="${p.id}">${fullName(p)}</option>`).join('');
+  renderMedikamente();
+}
+function renderMedikamente(){
+  const pid = parseInt(document.getElementById('med-patient').value)||3;
+  const medis = DB.medikamente.filter(m=>m.pat_id===pid);
+  const zeiten = ['Morgens','Mittags','Abends','Nachts'];
+  let html = '<div class="g2">';
+  html += '<div>';
+  zeiten.forEach(z=>{
+    const zm = medis.filter(m=>m.zeit===z);
+    if(!zm.length) return;
+    html += `<div class="card" style="margin-bottom:12px">
+      <div class="card-title">${z}</div>
+      ${zm.map(m=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">
+        <div class="check ${m.gegeben?'done':''}" onclick="toggleMedi(${m.id})"></div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500">${m.name}</div><div style="font-size:11px;color:var(--text3)">${m.dos} · ${m.ind}</div></div>
+        <span class="badge ${m.gegeben?'bg':'bb'}">${m.gegeben?'Gegeben':'Ausstehend'}</span>
+        <button class="btn sm" onclick="delMedi(${m.id})" style="color:var(--coral);border:none;box-shadow:none">×</button>
+      </div>`).join('')}
+    </div>`;
+  });
+  html += '</div>';
+  const lowStock = medis.filter(m=>m.vorrat<10);
+  html += `<div style="display:flex;flex-direction:column;gap:12px">
+    <div class="card"><div class="card-title">Vorrat & Nachschub</div>
+      ${medis.filter((m,i,a)=>a.findIndex(x=>x.name===m.name)===i).map(m=>`
+        <div class="row"><div class="ri"><div class="rn">${m.name}</div><div class="rd">${m.vorrat} Einh. · ca. ${m.vorrat} Tage</div></div>
+        <span class="badge ${m.vorrat<10?'bc':m.vorrat<20?'ba':'bg'}">${m.vorrat<10?'Nachbestellen':m.vorrat<20?'Gering':'OK'}</span></div>`).join('')}
+    </div>
+    ${lowStock.length?`<div style="background:var(--amber-l);border-radius:var(--radius);padding:12px;font-size:12px;color:var(--amber-lt)"><div style="font-weight:600;margin-bottom:4px">⚠ Nachbestellung erforderlich</div>${lowStock.map(m=>`<div>${m.name}: nur noch ${m.vorrat} Einheiten</div>`).join('')}</div>`:''}
+    <div class="card"><div class="card-title">Wechselwirkungen</div>
+      <div style="background:var(--amber-l);border-radius:var(--radius);padding:10px;font-size:12px;color:var(--amber-lt)"><div style="font-weight:600;margin-bottom:3px">Marcumar + Ramipril</div><div>Blutdrucksenkung kann verstärkt sein. INR-Kontrolle empfohlen.</div></div>
+    </div>
+  </div></div>`;
+  document.getElementById('med-content').innerHTML = html;
+}
+function toggleMedi(id){const m=DB.medikamente.find(x=>x.id===id);if(m){m.gegeben=!m.gegeben;saveData();renderMedikamente()}}
+function delMedi(id){DB.medikamente=DB.medikamente.filter(m=>m.id!==id);saveData();renderMedikamente()}
+
+// ===== TOUREN =====
+function renderTouren(){
+  const today = new Date().toDateString();
+  const tToday = DB.touren.filter(t=>new Date(t.datum).toDateString()===today);
+  document.getElementById('tour-count').textContent = tToday.length;
+  document.getElementById('tour-einsaetze').textContent = tToday.reduce((s,t)=>s+t.einsaetze,0);
+  document.getElementById('tour-km').textContent = Math.round(tToday.length*18+10)+' km';
+  const bc={Abgeschlossen:'bg',Unterwegs:'ba',Geplant:'bb'};
+  document.getElementById('tour-list').innerHTML = DB.touren.map((t,i)=>{
+    const ma = DB.mitarbeiter.find(m=>m.id===t.ma_id)||{vname:'?',nname:'?'};
+    return `<div class="row">
+      <div class="av ${avClass(i)}" style="width:30px;height:30px">${(ma.vname[0]+ma.nname[0]).toUpperCase()}</div>
+      <div class="ri"><div class="rn">Tour ${t.id} · ${fullName(ma)}</div><div class="rd">${t.einsaetze} Einsätze · ${t.gebiet} · ${t.start}–${t.end}</div></div>
+      <span class="badge ${bc[t.status]||'bb'}">${t.status}</span>
+      <button class="btn sm" onclick="delTour(${t.id})" style="color:var(--coral);border:none;box-shadow:none">×</button>
+    </div>`;
+  }).join('');
+}
+function delTour(id){if(confirm('Tour löschen?')){DB.touren=DB.touren.filter(t=>t.id!==id);saveData();renderTouren()}}
+
+// ===== DIENSTPLAN =====
+function renderDisplan(){
+  const ma = DB.mitarbeiter;
+  const days = ['Mo 16.','Di 17.','Mi 18.','Do 19.','Fr 20.','Sa 21.','So 22.'];
+  const shifts = [
+    ['F','F','F','S','S','–','–'],['F','F','–','F','F','F','–'],['F','–','F','F','F','–','N'],
+    ['S','S','S','–','–','F','F'],['U','U','U','U','U','U','U'],['–','F','F','F','S','S','–']
+  ];
+  const sc={F:'sf Früh',S:'ss Spät',N:'sn Nacht',U:'su Urlaub','–':'su Frei'};
+  let html = `<div class="dp-h">Mitarbeiter</div>${days.map(d=>`<div class="dp-h">${d}</div>`).join('')}`;
+  ma.forEach((m,i)=>{
+    const role = m.qual==='Pflegefachkraft'?'PFK':'PH';
+    html += `<div class="dp-c"><div style="font-size:12px;font-weight:600">${m.vname} ${m.nname[0]}.</div><div style="font-size:10px;color:var(--text3)">${role}</div></div>`;
+    (shifts[i]||['–','–','–','–','–','–','–']).forEach(s=>{
+      const cls = sc[s]||'su Frei';
+      const [c,lbl] = cls.split(' ');
+      html += `<div class="dp-c"><div class="dp-s ${c}">${lbl}</div></div>`;
+    });
+  });
+  document.getElementById('dp-grid').innerHTML = html;
+}
+function exportDisplan(){
+  const csv = 'Mitarbeiter,Mo,Di,Mi,Do,Fr,Sa,So\n'+
+    DB.mitarbeiter.map((m,i)=>{
+      const sh=[['F','F','F','S','S','–','–'],['F','F','–','F','F','F','–'],['F','–','F','F','F','–','N'],['S','S','S','–','–','F','F'],['U','U','U','U','U','U','U'],['–','F','F','F','S','S','–']];
+      return `${fullName(m)},${(sh[i]||[]).join(',')}`;
+    }).join('\n');
+  dlFile(csv,'dienstplan_kw11.csv','text/csv');toast('Dienstplan exportiert ✓')
+}
+
+// ===== MITARBEITER =====
+function renderMitarbeiter(){
+  const search = (document.getElementById('ma-search').value||'').toLowerCase();
+  const qual = document.getElementById('ma-qual').value;
+  const filtered = DB.mitarbeiter.filter(m=>{
+    if(search && !fullName(m).toLowerCase().includes(search)) return false;
+    if(qual && !m.qual.includes(qual)) return false;
+    return true;
+  });
+  const sc={Verfügbar:'bg',}; // handled below
+  document.getElementById('ma-grid').innerHTML = filtered.map((m,i)=>{
+    const sb = m.status==='Im Einsatz'?'bt':m.status==='Urlaub'?'ba':m.status==='Krank'?'bc':'bg';
+    return `<div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div class="av ${avClass(i)}" style="width:42px;height:42px;font-size:14px">${ini(m)}</div>
+        <div><div style="font-weight:600">${fullName(m)}</div><div style="font-size:12px;color:var(--text3)">${m.qual}</div></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+        <span class="badge bb">${m.aus}</span>
+        <span class="badge bgr">${m.exp} J. Erfahrung</span>
+      </div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:10px">${m.tel}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="badge ${sb}">${m.status}</span>
+        <button class="btn sm danger" onclick="delMA(${m.id})">Löschen</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function delMA(id){if(confirm('Mitarbeiter löschen?')){DB.mitarbeiter=DB.mitarbeiter.filter(m=>m.id!==id);saveData();renderMitarbeiter()}}
+
+// ===== ABRECHNUNG =====
+function renderAbrechnung(){
+  const flt = document.getElementById('ab-filter').value;
+  const recs = flt ? DB.rechnungen.filter(r=>r.kasse===flt) : DB.rechnungen;
+  const offen = recs.filter(r=>r.status==='Offen'||r.status==='In Prüfung').reduce((s,r)=>s+r.betrag,0);
+  const bezahlt = recs.filter(r=>r.status==='Bezahlt').reduce((s,r)=>s+r.betrag,0);
+  document.getElementById('ab-offen').textContent = fmt(offen);
+  document.getElementById('ab-bezahlt').textContent = fmt(bezahlt);
+  document.getElementById('ab-gesamt').textContent = fmt(offen+bezahlt);
+  document.getElementById('ab-count').textContent = recs.filter(r=>r.status!=='Bezahlt').length;
+  const sc={Bezahlt:'bg','In Prüfung':'ba',Offen:'bc'};
+  document.getElementById('ab-tbody').innerHTML = recs.map((r,i)=>{
+    const p = DB.patienten.find(x=>x.id===r.pat_id)||{vname:'?',nname:'?'};
+    return `<tr>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--text3)">RN-2026-0${r.id}</td>
+      <td style="font-weight:500">${fullName(p)}</td>
+      <td style="color:var(--text3)">${r.kasse}</td>
+      <td style="font-size:12px;color:var(--text3)">${r.leist}</td>
+      <td style="text-align:right;font-weight:600">${fmt(r.betrag)}</td>
+      <td><span class="badge ${sc[r.status]||'bgr'}">${r.status}</span></td>
+      <td><button class="btn sm danger" onclick="delRechnung(${r.id})">Löschen</button></td>
+    </tr>`;
+  }).join('');
+}
+function delRechnung(id){if(confirm('Rechnung löschen?')){DB.rechnungen=DB.rechnungen.filter(r=>r.id!==id);saveData();renderAbrechnung()}}
+function exportAbrechnung(){
+  const csv = 'Nr,Patient,Kasse,Leistungen,Betrag,Status,Datum\n'+
+    DB.rechnungen.map(r=>{const p=DB.patienten.find(x=>x.id===r.pat_id)||{vname:'?',nname:'?'};return `RN-2026-0${r.id},${fullName(p)},${r.kasse},"${r.leist}",${r.betrag},${r.status},${r.datum}`;}).join('\n');
+  dlFile(csv,'abrechnung.csv','text/csv');toast('Abrechnung exportiert ✓')
+}
+
+// ===== KI =====
+const kiAnswers = {
+  'einsatz dokumentieren': (pat,art,time,notiz)=>`Pflegedokumentation — ${pat}, ${new Date().toLocaleDateString('de-DE')}, ${time} Uhr\n\nLeistungsart: ${art}\n\nDurchgeführte Maßnahmen: Alle geplanten Pflegemaßnahmen laut Pflegeplan durchgeführt. Patient war kooperativ und in ${art==='Grundpflege'?'stabiler körperlicher':'angemessener'} Verfassung.\n\n${notiz||'Keine Besonderheiten.'}\n\nNächster geplanter Besuch laut Tourplan. Dokumentation abgeschlossen.\n\n— Erstellt von KI-Assistent Haus und Hand`,
+  'wechselwirkungen': ()=>'Wechselwirkungscheck abgeschlossen:\n\n⚠ Marcumar + Ramipril: Blutdrucksenkung kann verstärkt sein. INR-Kontrolle empfohlen.\n\n✓ Metformin + Pantoprazol: Kein erhöhtes Risiko, regelmäßige Nierenwerte empfohlen.\n\n✓ Vitamin D3: Keine relevanten Wechselwirkungen bekannt.\n\nEmpfehlung: Befunde beim nächsten Arztbesuch besprechen.',
+  'pflegegrad': ()=>'Pflegegradeinschätzung:\n\nBased auf dokumentierten Bedarfen:\n• Körperpflege: hoher täglicher Bedarf\n• Mobilität: stark eingeschränkt\n• Kognition: leicht beeinträchtigt\n• Behandlungspflege: regelmäßig erforderlich\n\nEinschätzung: Pflegegrad 4 ist weiterhin angemessen. Keine Anpassung empfohlen. Begutachtung durch MDK in 12 Monaten empfehlenswert.',
+  'abrechnung': ()=>`Abrechnungsentwurf — März 2026:\n\n• Grundpflege § 36 SGB XI — 22 Einsätze\n• Behandlungspflege § 37 SGB V — 12 Einsätze\n• Hauswirtschaft § 36 SGB XI — 8 Einsätze\n\nGeschätzter Betrag: 2.100,00 €\nZur Übermittlung an DAK bereit.\n\nBitte Nachweise und Unterschriften der Bezugspflegekräfte vor Einreichung prüfen.`,
+  'default': (msg)=>`Verstanden! Als KI-Assistent für Haus und Hand helfe ich dir mit:\n\n• Pflegedokumentationen erstellen\n• Wechselwirkungen prüfen\n• Pflegegrad einschätzen\n• Abrechnungen vorbereiten\n• Dienstplanung optimieren\n\nDeine Anfrage: "${msg}"\n\nFür eine vollständige Antwort benötige ich ggf. mehr Details. Bitte nutze die Schnellbuttons oder beschreibe deinen Einsatz genauer.`
+};
+
+function renderKI(){
+  const sel = document.getElementById('ki-pat');
+  sel.innerHTML = DB.patienten.filter(p=>p.status==='Aktiv').map(p=>`<option value="${p.id}">${fullName(p)}</option>`).join('');
+  const chips = ['Einsatz dokumentieren','Wechselwirkungen prüfen','Pflegegrad einschätzen','Abrechnung erstellen','Dienstplan optimieren'];
+  document.getElementById('ki-chips').innerHTML = chips.map(c=>`<button class="btn sm" onclick="document.getElementById('ki-input').value='${c}';sendKI()">${c}</button>`).join('');
+  const area = document.getElementById('chat-area');
+  if(!area.innerHTML){
+    area.innerHTML = `<div class="msg ai"><div class="msg-av at">KI</div><div class="bubble">Hallo! Ich bin der KI-Assistent von Haus und Hand. Ich erstelle Pflegedokumentationen, prüfe Wechselwirkungen und unterstütze bei der Abrechnung. Was kann ich für dich tun?</div></div>`;
+  }
+  renderKIHistory();
+}
+
+function renderKIHistory(){
+  const el = document.getElementById('ki-history');
+  if(!el) return;
+  const h = DB.kiHistory.slice(-5).reverse();
+  el.innerHTML = h.length ? h.map(e=>`<div class="row"><div class="ri"><div class="rn">${e.pat}</div><div class="rd">${e.art} · ${e.time}</div></div></div>`).join('') : '<div style="font-size:12px;color:var(--text3)">Noch keine Dokumentationen</div>';
+}
+
+function sendKI(){
+  const inp = document.getElementById('ki-input');
+  const msg = inp.value.trim();
+  if(!msg) return;
+  const area = document.getElementById('chat-area');
+  area.innerHTML += `<div class="msg user"><div class="msg-av" style="background:var(--teal);color:#fff">Du</div><div class="bubble">${msg}</div></div>`;
+  area.innerHTML += `<div class="msg ai" id="ki-loading"><div class="msg-av at">KI</div><div class="bubble"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div></div>`;
+  inp.value = '';
+  area.scrollTop = area.scrollHeight;
+  const lower = msg.toLowerCase();
+  let resp;
+  if(lower.includes('dokument')||lower.includes('einsatz')) resp = kiAnswers['einsatz dokumentieren']('Patient','Grundpflege','11:00',msg);
+  else if(lower.includes('wechsel')||lower.includes('medikament')) resp = kiAnswers['wechselwirkungen']();
+  else if(lower.includes('pflegegrad')||lower.includes('grad')) resp = kiAnswers['pflegegrad']();
+  else if(lower.includes('abrech')||lower.includes('rechnung')) resp = kiAnswers['abrechnung']();
+  else resp = kiAnswers['default'](msg);
+  setTimeout(()=>{
+    const l = document.getElementById('ki-loading');
+    if(l) l.outerHTML = `<div class="msg ai"><div class="msg-av at">KI</div><div class="bubble">${resp.replace(/\n/g,'<br>')}</div></div>`;
+    area.scrollTop = area.scrollHeight;
+  }, 1000);
+}
+
+function schnellDoku(){
+  const pid = document.getElementById('ki-pat').value;
+  const p = DB.patienten.find(x=>x.id==pid);
+  const art = document.getElementById('ki-art').value;
+  const time = document.getElementById('ki-time').value;
+  const notiz = document.getElementById('ki-notiz').value;
+  if(!p) return;
+  const doku = kiAnswers['einsatz dokumentieren'](fullName(p), art, time, notiz);
+  const area = document.getElementById('chat-area');
+  area.innerHTML += `<div class="msg user"><div class="msg-av" style="background:var(--teal);color:#fff">Du</div><div class="bubble">Bitte Dokumentation erstellen: ${fullName(p)}, ${art}, ${time} Uhr</div></div>`;
+  area.innerHTML += `<div class="msg ai" id="ki-loading"><div class="msg-av at">KI</div><div class="bubble"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div></div>`;
+  area.scrollTop = area.scrollHeight;
+  DB.kiHistory.push({pat:fullName(p),art,time:time+' Uhr',text:doku,datum:new Date().toISOString()});
+  saveData();
+  setTimeout(()=>{
+    const l=document.getElementById('ki-loading');
+    if(l) l.outerHTML=`<div class="msg ai"><div class="msg-av at">KI</div><div class="bubble">${doku.replace(/\n/g,'<br>')}</div></div>`;
+    area.scrollTop=area.scrollHeight;
+    renderKIHistory();
+  },1200);
+}
+
+// ===== MODALS =====
+function openModal(type){
+  if(type==='tour'){
+    const sel = document.getElementById('t-ma');
+    sel.innerHTML = DB.mitarbeiter.map(m=>`<option value="${m.id}">${fullName(m)}</option>`).join('');
+    const d = new Date();document.getElementById('t-datum').value = d.toISOString().split('T')[0];
+  }
+  if(type==='rechnung'||type==='medikament'){
+    const sel = document.getElementById(type==='rechnung'?'r-pat':'medi-pat');
+    sel.innerHTML = DB.patienten.filter(p=>p.status==='Aktiv').map(p=>`<option value="${p.id}">${fullName(p)}</option>`).join('');
+  }
+  document.getElementById('modal-'+type).classList.add('open');
+}
+function openFromNew(){
+  const t = document.getElementById('new-type').value;
+  closeModal('new');
+  openModal(t);
+}
+function closeModal(type){document.getElementById('modal-'+type).classList.remove('open')}
+
+document.querySelectorAll('.modal-wrap').forEach(w=>w.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')}));
+
+function savePatient(){
+  const p = {
+    id: DB.nextId.patienten++,
+    vname: document.getElementById('p-vname').value||'Neu',
+    nname: document.getElementById('p-nname').value||'Patient',
+    geb: document.getElementById('p-geb').value,
+    pg: document.getElementById('p-pg').value,
+    adr: document.getElementById('p-adr').value,
+    tel: document.getElementById('p-tel').value,
+    kasse: document.getElementById('p-kasse').value,
+    termin: document.getElementById('p-termin').value,
+    status: document.getElementById('p-status').value
+  };
+  DB.patienten.push(p);saveData();closeModal('patient');renderPatienten();toast('Patient gespeichert ✓')
+}
+function saveMitarbeiter(){
+  const m={id:DB.nextId.mitarbeiter++,vname:document.getElementById('ma-vname').value||'Neu',nname:document.getElementById('ma-nname').value||'Mitarbeiter',qual:document.getElementById('ma-qual-sel').value,aus:document.getElementById('ma-aus').value,exp:parseInt(document.getElementById('ma-exp').value)||0,tel:document.getElementById('ma-tel').value,status:document.getElementById('ma-status').value};
+  DB.mitarbeiter.push(m);saveData();closeModal('mitarbeiter');renderMitarbeiter();toast('Mitarbeiter gespeichert ✓')
+}
+function saveTour(){
+  const t={id:DB.nextId.touren++,ma_id:parseInt(document.getElementById('t-ma').value),datum:document.getElementById('t-datum').value,start:document.getElementById('t-start').value,end:document.getElementById('t-end').value,gebiet:document.getElementById('t-gebiet').value||'Unbekannt',einsaetze:parseInt(document.getElementById('t-einsaetze').value)||1,status:'Geplant'};
+  DB.touren.push(t);saveData();closeModal('tour');renderTouren();toast('Tour gespeichert ✓')
+}
+function saveRechnung(){
+  const r={id:DB.nextId.rechnungen++,pat_id:parseInt(document.getElementById('r-pat').value),kasse:document.getElementById('r-kasse').value,leist:document.getElementById('r-leist').value||'Grundpflege',betrag:parseFloat(document.getElementById('r-betrag').value)||0,status:document.getElementById('r-status').value,datum:new Date().toISOString().split('T')[0]};
+  DB.rechnungen.push(r);saveData();closeModal('rechnung');renderAbrechnung();toast('Rechnung gespeichert ✓')
+}
+function saveMedikament(){
+  const m={id:DB.nextId.medikamente++,pat_id:parseInt(document.getElementById('medi-pat').value),name:document.getElementById('medi-name').value||'Unbekannt',dos:document.getElementById('medi-dos').value||'1',zeit:document.getElementById('medi-zeit').value,ind:document.getElementById('medi-ind').value||'',vorrat:30,gegeben:false};
+  DB.medikamente.push(m);saveData();closeModal('medikament');renderMedDropdown();toast('Medikament hinzugefügt ✓')
+}
+
+// ===== SETTINGS =====
+function loadSettings(){
+  const s=DB.settings||{};
+  ['name','adresse','tel','email','kv','ik'].forEach(k=>{const el=document.getElementById('s-'+k);if(el&&s[k])el.value=s[k]});
+  const u=DB.user||{};
+  if(document.getElementById('s-uname'))document.getElementById('s-uname').value=u.name||'';
+}
+function saveSettings(){
+  DB.settings={name:document.getElementById('s-name').value,adresse:document.getElementById('s-adresse').value,tel:document.getElementById('s-tel').value,email:document.getElementById('s-email').value,kv:document.getElementById('s-kv').value,ik:document.getElementById('s-ik').value};
+  saveData();toast('Einstellungen gespeichert ✓')
+}
+function saveUser(){
+  DB.user={name:document.getElementById('s-uname').value,role:document.getElementById('s-urole').value};
+  saveData();
+  document.getElementById('user-name').textContent=DB.user.name;
+  document.getElementById('user-role').textContent=DB.user.role;
+  document.getElementById('user-av').textContent=DB.user.name.split(' ').map(x=>x[0]).join('').toUpperCase();
+  toast('Profil aktualisiert ✓')
+}
+function resetData(){DB=JSON.parse(JSON.stringify(DEFAULTS));saveData();location.reload()}
+
+// ===== EXPORT / IMPORT =====
+function dlFile(content, filename, type){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=filename;a.click()
+}
+function exportData(){
+  dlFile(JSON.stringify(DB,null,2),'haus_und_hand_export.json','application/json');
+  toast('Daten exportiert ✓')
+}
+function importData(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{try{DB=JSON.parse(e.target.result);saveData();location.reload()}catch(err){toast('Fehler beim Import!')}};
+  r.readAsText(f);
+}
+
+// ===== INIT =====
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+document.getElementById('user-name').textContent = (DB.user||{}).name||'Anna Schmidt';
+document.getElementById('user-role').textContent = (DB.user||{}).role||'Leitung';
+document.getElementById('user-av').textContent = ((DB.user||{}).name||'AS').split(' ').map(x=>x[0]).join('').toUpperCase();
+renderDashboard();
+</script>
+</body>
+</html>
